@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/students/999/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Test Student\",\r
+
+    \  \"age\": 25,\r
+
+    \  \"course\": \"Python\"\r
+
+    }"
+order: 2000
