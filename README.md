@@ -127,7 +127,7 @@ Activate it on Windows PowerShell:
 ### Step 3: Install dependencies
 
 ```bash
-py -m pip install Django djangorestframework psycopg[binary] python-dotenv
+py -m pip install -r requirements.txt
 ```
 
 ### Step 4: Configure environment variables
