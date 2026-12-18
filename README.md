@@ -22,6 +22,7 @@ The API supports:
 - Django
 - Django REST Framework
 - PostgreSQL
+- djangorestframework-simplejwt
 - python-dotenv
 - Postman
 - Git and GitHub
@@ -88,6 +89,27 @@ The API includes validation rules:
 - Required fields must be provided when creating a student.
 
 Invalid data returns an appropriate validation error response.
+
+### JWT Authentication
+
+The API uses JSON Web Token (JWT) authentication to secure protected endpoints.
+
+Features include:
+
+- User registration with username, email, and password.
+- Secure password hashing using Django's user management system.
+- User login to obtain JWT access and refresh tokens.
+- Access token refresh when the current token expires.
+- JWT token verification.
+
+### Role-Based Authorization
+
+The API implements role-based access control using Django REST Framework permissions.
+
+- Authenticated users can access read-only student endpoints.
+- Staff/admin users can create, update, and delete student records.
+- Admin-only endpoints are restricted to staff users.
+- Unauthorized access attempts return appropriate HTTP error responses.
 
 ## 5. Installation and Setup
 
@@ -197,6 +219,18 @@ Base URL:
 http://127.0.0.1:8000/api/students/
 ```
 
+### Authentication and Authorization Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/register/` | Register a new user |
+| POST | `/api/token/` | Obtain JWT access and refresh tokens |
+| POST | `/api/token/refresh/` | Refresh an access token |
+| POST | `/api/token/verify/` | Verify a JWT token |
+| GET | `/api/admin-only/` | Access an admin-only endpoint |
+
+### Student Management Endpoints
+
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/students/` | Retrieve all students |
@@ -206,6 +240,12 @@ http://127.0.0.1:8000/api/students/
 | PATCH | `/api/students/{id}/` | Partially update student details |
 | DELETE | `/api/students/{id}/` | Delete a student |
 
+### Authorization Rules
+
+- Authenticated users can retrieve student records.
+- Only staff/admin users can create, update, or delete student records.
+- The admin-only endpoint requires staff-level permissions.
+- JWT access tokens are required to access protected endpoints.
 ### Example JSON Request
 
 ```json
@@ -227,33 +267,65 @@ http://127.0.0.1:8000/api/students/
 | 400 | Bad Request |
 | 404 | Not Found |
 | 405 | Method Not Allowed |
+| 401 | Unauthorized |
+| 403 | Forbidden |
 
 ## 7. API Testing Using Postman
 
-The repository includes a Postman collection containing six CRUD requests:
+The project uses Postman to test Student CRUD operations, JWT authentication, and role-based authorization.
 
-1. Create new student.
-2. Get all students.
-3. Get individual student.
-4. Update student details (PUT).
-5. Partially update student details (PATCH).
-6. Delete student.
+### Postman Collection
 
-### Testing Instructions
+The `Django Student Management API` collection contains the following folders and requests:
 
-1. Open Postman.
-2. Import the Student Management API collection from the repository.
-3. Start the Django development server.
-4. Use `http://127.0.0.1:8000/api/students/` as the base endpoint.
-5. Execute each request and verify the response status and data.
+**Authentication**
+1. User Registration
+2. User Login (JWT)
+3. Refresh JWT Token
 
-The collection can be found inside:
+**Student CRUD**
+1. Get All Students
+2. Get Individual Student
+3. Create Student
+4. Update Student (PUT)
+5. Partial Update Student (PATCH)
+6. Delete Student
 
-```text
-postman/collections/Student Management API/
-```
+**Admin & Security**
+1. Admin Only Endpoint
+2. Verify JWT Token
+
+### Testing Workflow
+
+1. Start the Django development server.
+2. Register a test user using the User Registration endpoint.
+3. Login to obtain JWT access and refresh tokens.
+4. Use the access token as a Bearer Token to access protected endpoints.
+5. Refresh the access token when it expires.
+6. Test Student CRUD operations using an admin account.
+7. Verify role-based permissions by testing normal-user and admin access.
+8. Verify JWT tokens using the token verification endpoint.
+9. Check the response status codes and response data.
+
+### Testing Results
+
+The API was tested successfully using Postman.
+
+- User registration returned `201 Created`.
+- JWT login and token refresh returned `200 OK`.
+- Student retrieval returned `200 OK`.
+- Student creation returned `201 Created`.
+- Student update and partial update returned `200 OK`.
+- Student deletion returned `204 No Content`.
+- Normal users were blocked from write operations with `403 Forbidden`.
+- Admin users successfully accessed write operations and the admin-only endpoint.
+- JWT token verification succeeded with a valid access token.
+
+The Postman collection is organized into Authentication, Student CRUD, and Admin & Security folders.
 
 ## 8. Security and Environment Configuration
+
+### Environment Variables
 
 This project uses environment variables to protect sensitive configuration.
 
@@ -266,6 +338,28 @@ The following files are excluded from Git:
 
 The `.env.example` file is included to help other developers configure their own environments.
 
+### Password Security
+
+- User passwords are stored using Django's built-in password hashing system.
+- Password validation is performed during user registration.
+- Plain-text passwords are not stored in the database.
+
+### JWT Authentication
+
+- JWT authentication is implemented using Django REST Framework Simple JWT.
+- Access tokens are used to authenticate protected API requests.
+- Refresh tokens are used to obtain new access tokens.
+- Token verification is supported.
+
+### API Permissions
+
+- Authentication is required for protected student endpoints.
+- Authenticated users have read-only access to student records.
+- Staff/admin users can perform write operations.
+- Admin-only endpoints are restricted to staff users.
+
+**Important:** Never upload your `.env` file or share your database password, Django secret key, or JWT tokens publicly.
+
 ## 9. Learning Objectives
 
 This project demonstrates practical experience with:
@@ -274,11 +368,17 @@ This project demonstrates practical experience with:
 - Django project and application structure.
 - Django REST Framework.
 - REST API development.
-- CRUD operations.
+- CRUD operations using ModelViewSet.
 - Model and serializer validation.
 - PostgreSQL database integration.
 - Environment variable management.
+- JWT Authentication and token management.
+- User registration and secure password hashing.
+- Role-Based Authorization and permission classes.
+- Protected API endpoints.
+- Automated API testing using Django REST Framework test tools.
 - API testing with Postman.
+- HTTP methods, status codes, and error handling.
 - Git and GitHub version control.
 
 ## 10. Author
