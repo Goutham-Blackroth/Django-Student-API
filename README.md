@@ -25,43 +25,85 @@ The API supports:
 - djangorestframework-simplejwt
 - python-dotenv
 - Postman
+- requests
 - Git and GitHub
 
 ## 3. Project Structure
 
 ```text
+
 Django-Student-API/
 │
-├── .gitignore
-├── .postman/
-│   └── resources.yaml
-│
 ├── config/
-│   ├── .env.example
 │   ├── manage.py
-│   ├── test_connection.py
 │   ├── create.py
+│   ├── test_connection.py
 │   │
 │   ├── config/
+│   │   ├── __init__.py
 │   │   ├── settings.py
 │   │   ├── urls.py
 │   │   ├── asgi.py
 │   │   └── wsgi.py
 │   │
+│   ├── accounts/
+│   │   ├── migrations/
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   │
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── external_api.py
+│   │
 │   └── students/
 │       ├── migrations/
+│       │   ├── 0001_initial.py
+│       │   └── __init__.py
+│       ├── __init__.py
 │       ├── admin.py
 │       ├── apps.py
 │       ├── models.py
+│       ├── permissions.py
 │       ├── serializers.py
 │       ├── tests.py
 │       ├── urls.py
 │       └── views.py
 │
-└── postman/
-    ├── collections/
-    │   └── Student Management API/
-    └── globals/
+├── postman/
+│   ├── collections/
+│   │   ├── Django Student Management API/
+│   │   │   ├── Admin & Security/
+│   │   │   ├── Authentication/
+│   │   │   └── Student CRUD/
+│   │   │
+│   │   └── Epic 5 - External API Integration Testing/
+│   │       ├── TC01 - External Posts - Successful Response.request.yaml
+│   │       ├── TC02 - External Posts - User ID 2.request.yaml
+│   │       ├── TC03 - External Posts - Missing JWT.request.yaml
+│   │       ├── TC04 - External Posts - Invalid User ID.request.yaml
+│   │       ├── TC05 - External Posts - Zero User ID.request.yaml
+│   │       ├── TC06 - External Posts - Negative User ID.request.yaml
+│   │       ├── TC07 - External Posts - Service Failure.request.yaml
+│   │       └── TC08 - External Posts - Timeout.request.yaml
+│   │
+│   ├── documents/
+│   ├── environments/
+│   ├── flows/
+│   ├── globals/
+│   ├── mocks/
+│   └── specs/
+│
+├── .gitignore
+├── requirements.txt
+├── external_api_practice.py
+├── timeout_server.py
+└── README.md
 ```
 
 ## 4. Features
@@ -110,6 +152,35 @@ The API implements role-based access control using Django REST Framework permiss
 - Staff/admin users can create, update, and delete student records.
 - Admin-only endpoints are restricted to staff users.
 - Unauthorized access attempts return appropriate HTTP error responses.
+
+### External API Integration
+
+The project integrates with the public JSONPlaceholder REST API to retrieve external post data.
+
+Features include:
+
+- Consuming external REST APIs using Python `requests`.
+- Implementing a dedicated service layer in `services/external_api.py`.
+- Sending GET requests with query parameters.
+- Configurable request timeout.
+- Validating external API response data.
+- Handling connection, HTTP and timeout errors.
+- Protecting the external API endpoint using JWT authentication.
+- Returning appropriate HTTP status codes for failures.
+
+**External API:** https://jsonplaceholder.typicode.com/posts
+
+**Internal endpoint:**
+
+`GET /api/external-posts/`
+
+Example:
+
+`GET /api/external-posts/?userId=1`
+
+A valid JWT access token is required.
+
+The endpoint returns external posts belonging to the requested user.
 
 ## 5. Installation and Setup
 
@@ -179,6 +250,8 @@ DB_USER=postgres
 DB_PASSWORD=your_postgres_password
 DB_HOST=127.0.0.1
 DB_PORT=5432
+
+EXTERNAL_API_URL=https://jsonplaceholder.typicode.com/posts
 ```
 
 Replace the example values with your actual local configuration.
@@ -239,6 +312,24 @@ http://127.0.0.1:8000/api/students/
 | PUT | `/api/students/{id}/` | Update all student fields |
 | PATCH | `/api/students/{id}/` | Partially update student details |
 | DELETE | `/api/students/{id}/` | Delete a student |
+
+#### External API Integration Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/external-posts/` | Retrieve external posts |
+| GET | `/api/external-posts/?userId=1` | Retrieve posts for a specific user |
+
+**Authentication:** JWT Bearer Token required.
+
+**Supported responses:**
+
+| Status | Meaning |
+|---|---|
+| 200 | External posts retrieved successfully |
+| 400 | Invalid userId |
+| 401 | Authentication credentials missing or invalid |
+| 503 | External service unavailable or request timed out |
 
 ### Authorization Rules
 
@@ -322,6 +413,23 @@ The API was tested successfully using Postman.
 - JWT token verification succeeded with a valid access token.
 
 The Postman collection is organized into Authentication, Student CRUD, and Admin & Security folders.
+
+#### External API Integration Testing
+
+External API integration was tested using Postman and automated Django tests.
+
+Scenarios tested:
+
+- Successful external API response for different user IDs.
+- Missing JWT authentication.
+- Invalid, zero and negative user IDs.
+- External API connection failure.
+- External API timeout.
+- Safe error responses for external service failures.
+
+Automated testing uses `unittest.mock.patch` to simulate external API failures and timeout scenarios.
+
+The complete Django test suite passed with **27 tests**.
 
 ## 8. Security and Environment Configuration
 

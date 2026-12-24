@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://127.0.0.1:8000/api/register/
+method: POST
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+order: 1000

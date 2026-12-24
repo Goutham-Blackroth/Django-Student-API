@@ -1,0 +1,22 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/students/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"Postman Test Student\",\r
+
+    \    \"email\": \"postman_student@example.com\",\r
+
+    \    \"age\": 22,\r
+
+    \    \"course\": \"Python Full Stack\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1da5}}"
+order: 3000

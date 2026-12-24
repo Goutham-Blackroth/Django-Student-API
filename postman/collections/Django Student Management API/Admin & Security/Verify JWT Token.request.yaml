@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/token/verify/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"token\":\"{{json_web_token_163n}}\"\r
+
+    }\r
+
+    \r\n"
+order: 2000

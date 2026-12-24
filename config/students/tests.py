@@ -1,6 +1,8 @@
 
 from django.contrib.auth.models import User
 from rest_framework.test import APITestCase, APIClient
+from unittest.mock import patch
+import requests
 
 
 class StudentAPITest(APITestCase):
@@ -263,4 +265,109 @@ class StudentAPITest(APITestCase):
 
         self.assertFalse(
             Student.objects.filter(id=student.id).exists()
+        )
+
+
+class ExternalPostsAPITest(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='external_api_test',
+            password='TestPassword123!'
+        )
+
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+
+    def test_external_posts_requires_authentication(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get('/api/external-posts/')
+
+        self.assertEqual(response.status_code, 401)
+
+    @patch('students.views.get_external_posts')
+    def test_authenticated_user_can_get_external_posts(
+        self,
+        mock_get_external_posts
+    ):
+        mock_get_external_posts.return_value = [
+            {
+                'userId': 2,
+                'id': 11,
+                'title': 'Test Post',
+                'body': 'This is a test post.'
+            }
+        ]
+
+        response = self.client.get(
+            '/api/external-posts/?userId=2'
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(response.data[0]['userId'], 2)
+
+        mock_get_external_posts.assert_called_once_with(
+            user_id=2
+        )
+
+    def test_external_posts_rejects_invalid_user_id(self):
+        response = self.client.get(
+            '/api/external-posts/?userId=abc'
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        self.assertEqual(
+            response.data['error'],
+            'userId must be a valid integer.'
+        )
+
+    def test_external_posts_rejects_zero_user_id(self):
+        response = self.client.get(
+            '/api/external-posts/?userId=0'
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_external_posts_rejects_negative_user_id(self):
+        response = self.client.get(
+            '/api/external-posts/?userId=-1'
+        )
+
+        self.assertEqual(response.status_code, 400)
+    @patch('students.views.get_external_posts')
+    def test_external_api_failure_returns_503(
+        self,
+        mock_get_external_posts
+    ):
+        mock_get_external_posts.side_effect = Exception(
+            "External API unavailable"
+        )
+
+        response = self.client.get(
+            '/api/external-posts/?userId=1'
+        )
+
+        self.assertEqual(response.status_code, 503)
+
+        self.assertEqual(
+            response.data['error'],
+            'External service is temporarily unavailable.'
+        )
+
+    @patch(
+        'services.external_api.requests.get',
+        side_effect=requests.exceptions.Timeout
+    )
+    def test_external_api_timeout_returns_503(self, mock_get):
+        response = self.client.get(
+            '/api/external-posts/?userId=1'
+        )
+
+        self.assertEqual(response.status_code, 503)
+
+        self.assertEqual(
+            response.data['error'],
+            'External service is temporarily unavailable.'
         )

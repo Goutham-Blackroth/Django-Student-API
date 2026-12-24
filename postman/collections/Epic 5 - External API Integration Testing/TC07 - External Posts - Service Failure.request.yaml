@@ -1,0 +1,11 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/external-posts/?userId=1
+method: GET
+queryParams:
+  userId: "1"
+auth:
+  type: bearer
+  credentials:
+    token: ""
+order: 10000

@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/students/11/
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"course\": \"Advanced Django REST Framework\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_11hq}}"
+order: 5000
